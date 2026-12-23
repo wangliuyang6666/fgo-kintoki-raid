@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="查看 FGO 终章追忆战 α 空想树的 1–3 人配队和素材掉落，按礼装、星图与御主强化模拟单回合最低伤害。">
+<title>空想树 1T 配队表 · 坂田金时</title>
+<link rel="icon" href="crest.svg">
+<link rel="preload" as="image" href="assets/tree.jpg">
+<link rel="stylesheet" href="style.css">
+<script defer src="raid.js"></script>
+<script defer src="team-filters.js"></script>
+<script defer src="filter-panel.js"></script>
+<script defer src="app.js"></script>
+<script defer src="simulator.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="tune-icon" viewBox="0 0 24 24"><circle cx="8" cy="7" r="2.6"/><circle cx="16" cy="17" r="2.6"/><path d="M2.5 7h2.9m5.2 0h10.9m-19 10h10.9m5.2 0h2.9"/></symbol>
+ <symbol id="chest-icon" viewBox="0 0 24 24"><path d="M2.5 11.5V9a4 4 0 0 1 4-4h11a4 4 0 0 1 4 4v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18zM2.5 11.5H10m4 0h7.5M7 5v14.5M17 5v14.5"/><rect x="10" y="10" width="4" height="4.5" rx=".7"/></symbol>
+ <symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5L2 7Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11.5" rx="2.5"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.1"/></symbol>
+ <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+</svg>
+<header class="sky">
+ <div class="wrap mast">
+  <p class="kicker"><img src="crest.svg" width="23" height="23" alt=""> FGO <span></span>终章 · 追忆战 α</p>
+  <h1>空想树 <i>1T</i> 配队表</h1>
+  <p class="mode">关卡 Lv.120 <b>·</b> 单宝具 <b>·</b> 不换人</p>
+ </div>
+</header>
+<main class="wrap">
+ <section class="setup panel" aria-label="金时配置">
+  <div class="player">
+   <img class="portrait" src="assets/51.png" alt="" width="58" height="58">
+   <div><h2 id="playerName">狂冠 · 坂田金时</h2><div id="stats"></div></div>
+  </div>
+  <button class="primary" id="edit" aria-haspopup="dialog"><svg><use href="#tune-icon"/></svg><span><span class="editLong">调整</span>配置</span></button>
+ </section>
+ <section class="board panel" aria-labelledby="board-title">
+  <div class="toolbar">
+   <h2 id="board-title">保底伤害 <span>（万）</span></h2>
+   <div class="legend"><span>首次达标</span><span>可击杀</span><span>伤害不足</span></div>
+   <label class="select stagePick"><svg><use href="#layers"/></svg><select id="stage" aria-label="削弱阶段"></select></label>
+  </div>
+  <div class="rail" id="rail" role="group" aria-label="削弱阶段"></div>
+  <div class="scroller" tabindex="0" role="region" aria-label="各阶段保底伤害"><table id="grid" aria-label="空想树削弱阶段与保底伤害，单位为万"></table></div>
+  <div class="footnote">
+   <p><svg><use href="#info"/></svg>点伤害查看配队和模拟伤害，点树名查看掉落</p>
+   <span id="stageInfo" aria-live="polite"></span>
+  </div>
+ </section>
+ <details class="reference">
+  <summary><svg><use href="#book"/></svg>计算说明与数据来源</summary>
+  <dl>
+  <dt>削弱阶段</dt><dd>每通关 1 场决断战，存活的空想树特殊耐性下降 10%。光谱在通关 4 场并完成 M 的开场剧情后开放。70% 只适用于最后一棵。</dd>
+  <dt>伤害判定</dt><dd>以日服终章追忆战 α 的满血 HP 和最低乱数 0.9 计算。表中显示首选配队的保底伤害，未达标时显示可用队伍的最高保底伤害，首次达标指首次能用单次宝具击杀的阶段。数值截取至 0.01 万，判定用未截取的伤害。</dd>
+  <dt>金时配置</dt><dd>按强化后宝具、绊 10 以上和冠位 ATK +1,000 计算。主页默认原效羁绊礼装（宝威 +30%、ATK +100）。金时配队优先普通辅助礼装，再按保底伤害排序。详情中可模拟调整，主页配置不变。</dd>
+  <dt>配队范围</dt><dd>人数只计打手和参与操作、提供效果的辅助。单人不依赖其他从者的技能、出星或羁绊礼装。可自由编入不影响计算的其他从者。按关卡比较 17 名打手各自适用的目标和 15 名辅助的组合。优先无需特殊辅助礼装的队伍，再优先人数少的方案。</dd>
+  <dt>配队推荐</dt><dd>金时沿用主页练度，小恩默认借用，可切换自有。其他打手按自有计算。金时以外默认 120 级、5 宝、芙芙 +2,000、满星图、绊 10 以上。御主强化只取自有前排的最高值，借用打手单人时按 0% 计算。双辅助同名时须借其中一位。</dd>
+  <dt>礼装与充能</dt><dd>默认满魔力装填 20%、冠位初始 NP 10%。优先原效羁绊礼装，充能不足时改选初始 NP 50%，小恩和狂呆默认用初始 NP。两种效果互斥，均加 100 ATK。辅助羁绊礼装仅在需要时计入，须用冠位额外绊位。出星和嘲讽礼装占普通位。</dd>
+  <dt>模拟范围</dt><dd>按单宝具首卡、技能满级计算，双奥伯龙的宝威增幅只算一次。未计入补刀、令咒、连携、宝具后降耐、标的破坏、光炮专属降防和额外场地效果。配队列表只显示满足充能和关卡机制要求、保底伤害足以击杀的队伍。</dd>
+  </dl>
+  <div class="links">
+   <a href="https://fgo.wiki/w/终章/关卡配置">终章关卡</a>
+   <a href="https://appmedia.jp/fategrandorder/79610996">剑树睡眠对策</a>
+   <a href="https://fgo.wiki/w/冠位肖像">冠位与羁绊礼装</a>
+   <a href="https://fgo.wiki/w/B金时">坂田金时</a>
+   <a href="https://fgo.wiki/w/恩奇都">恩奇都</a>
+   <a href="https://api.atlasacademy.io/export/JP/nice_servant.json">Atlas Academy 从者数据</a>
+   <a href="https://api.atlasacademy.io/export/JP/nice_class_board.json">星图</a>
+  </div>
+ </details>
+ <noscript>请在浏览器中启用 JavaScript 来计算伤害。</noscript>
+</main>
+<dialog id="settings" aria-labelledby="settingsTitle">
+ <form id="config">
+  <div class="head">
+   <h2 id="settingsTitle">调整配置</h2>
+   <output id="preview" aria-live="polite" aria-atomic="true"></output>
+   <button type="button" class="close" aria-label="关闭配置" autofocus><svg><use href="#close-icon"/></svg></button>
+  </div>
+  <div class="scrollpad">
+   <section aria-labelledby="servantTitle">
+    <div class="servantLine">
+     <h3 id="servantTitle"><img src="assets/51.png" width="36" height="36" alt="">坂田金时</h3>
+     <fieldset aria-describedby="friendNote">
+      <legend class="srOnly">从者来源</legend>
+      <div class="segments" id="sourceChoices"></div>
+     </fieldset>
+    </div>
+    <p class="note" id="friendNote"></p>
+    <div class="fields">
+     <fieldset class="double">
+      <legend>宝具等级</legend>
+      <div class="segments" id="npChoices"></div>
+     </fieldset>
+     <label for="level">从者等级<select id="level" name="lv" required></select></label>
+     <label for="fou">芙芙 ATK<input id="fou" name="fou" type="number" min="0" max="2000" required inputmode="numeric"></label>
+    </div>
+   </section>
+   <section aria-labelledby="ceTitle">
+    <h3 id="ceTitle">打手礼装</h3>
+    <div class="fields">
+     <fieldset class="double">
+      <legend class="srOnly">打手礼装</legend>
+      <div id="cardChoices"></div>
+     </fieldset>
+     <label for="mainAtk">普通礼装 ATK<input id="mainAtk" name="main" type="number" min="0" max="2000" required inputmode="numeric"></label>
+     <label for="rewardAtk">报酬礼装 ATK<input id="rewardAtk" name="reward" type="number" min="0" max="2000" required inputmode="numeric"></label>
+    </div>
+   </section>
+   <details id="advanced">
+    <summary>星图与御主技能<small id="skillBrief"></small></summary>
+    <div class="fields">
+     <label for="classBuster">职阶红卡 %<input id="classBuster" name="cb" type="number" min="0" max="20" required inputmode="numeric"></label>
+     <label for="classNP">职阶宝威 %<input id="classNP" name="cn" type="number" min="0" max="10" required inputmode="numeric"></label>
+     <label for="grandBuster">冠位红卡 %<input id="grandBuster" name="gb" type="number" min="0" max="50" step=".1" required inputmode="decimal"></label>
+     <label for="masterBoost">御主强化 %<input id="masterBoost" name="g" type="number" min="0" max="50" step=".1" required inputmode="decimal"></label>
+     <label for="outfit">极地服等级<select id="outfit" name="mc" required></select></label>
+    </div>
+   </details>
+  </div>
+  <div class="formEnd">
+   <button type="button" id="resetConfig"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>恢复默认</button>
+   <button type="button" id="cancel">取消</button>
+   <button type="submit" class="primary">保存配置</button>
+  </div>
+ </form>
+</dialog>
+<dialog id="loot" aria-label="空想树掉落">
+ <div class="head">
+  <span id="lootIcon"></span>
+  <div><h2><select id="lootTree" aria-label="查看空想树掉落"></select></h2><small id="sample"></small></div>
+  <button class="close" aria-label="关闭掉落" autofocus><svg><use href="#close-icon"/></svg></button>
+ </div>
+ <div class="scrollpad">
+  <div id="materials"></div>
+  <details id="lootDetails"><summary>其他掉落与 QP</summary><div id="otherLoot"></div></details>
+  <div class="lootFooter"><p>单场可掉多件，120% 表示平均每场掉 1.2 件。每件 AP 未扣除赤铜果实回复。</p><a id="lootSource" target="_blank" rel="noopener noreferrer">Atlas Academy 样本数据</a></div>
+ </div>
+</dialog>
+<dialog id="teams" aria-labelledby="treeTitle">
+ <div class="head">
+  <span id="teamIcon"></span>
+  <div><h2 id="treeTitle"></h2><small id="treeHp"></small></div>
+  <select id="detailStage" aria-label="配队削弱阶段"></select>
+  <button class="close" aria-label="关闭配队" autofocus><svg><use href="#close-icon"/></svg></button>
+ </div>
+ <div class="context"><p id="mechanic"></p><p id="shortfall"></p></div>
+ <div class="filters">
+  <div class="tabs" role="group" aria-label="配队范围">
+   <button id="kintoki" aria-pressed="true">金时配队</button>
+   <button id="everyone" aria-pressed="false">配队推荐</button>
+  </div>
+  <span id="matchCount" role="status" aria-atomic="true"></span>
+  <button id="filterToggle" type="button" aria-expanded="false" aria-controls="filterPanel teamTools" aria-labelledby="filterAction" aria-describedby="filterSummary">
+   <svg aria-hidden="true"><use href="#tune-icon"/></svg><span id="filterAction">展开筛选</span>
+   <span id="filterSummary"></span>
+  </button>
+ </div>
+ <div id="teamBody">
+  <search id="filterPanel" aria-label="配队推荐筛选" hidden>
+   <fieldset id="dps">
+    <legend>打手</legend>
+    <div class="portraits">
+     <button type="button" id="anyDps" aria-label="全部打手" aria-pressed="true">全部</button>
+     <span id="heroOptions"></span>
+    </div>
+   </fieldset>
+   <div class="criteria">
+    <fieldset><legend>礼装</legend><div class="segments" id="ceOptions"></div></fieldset>
+    <fieldset><legend>御主强化</legend><div class="segments" id="boostOptions"></div></fieldset>
+    <fieldset><legend>小恩</legend><div class="segments" id="enkiOptions"></div></fieldset>
+   </div>
+  </search>
+  <div id="teamTools" class="teamTools">
+   <fieldset><legend class="srOnly">配队人数</legend><div class="segments" id="sizes"></div></fieldset>
+   <select id="partner" aria-label="指定辅助"></select>
+  </div>
+  <button id="fewTeams" hidden></button>
+  <div class="split">
+   <div id="list" aria-label="配队列表"></div>
+   <select id="mobileList" aria-label="配队列表"></select>
+   <article id="detail"></article>
+  </div>
+ </div>
+</dialog>
+<dialog id="simulator" aria-labelledby="simTitle">
+ <div class="head">
+  <div><h2 id="simTitle">伤害模拟</h2><small id="simContext"></small></div>
+  <button class="close" aria-label="关闭模拟器" autofocus><svg><use href="#close-icon"/></svg></button>
+ </div>
+ <div id="simResult" role="status" aria-atomic="true"></div>
+ <form class="scrollpad" id="simForm" novalidate></form>
+ <div class="formEnd">
+  <button id="resetSim">恢复配队初始值</button>
+  <small>仅本次模拟生效</small>
+  <button class="primary" id="simDone">返回配队</button>
+ </div>
+</dialog>
+</body>
+</html>
