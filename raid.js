@@ -1,24 +1,4 @@
 'use strict';
-// Atlas Academy JP 从者等级 100–120 的裸 ATK。所有打手共用相同的配队与模拟入口。
-const growth={
- 70:[12452,12557,12663,12779,12884,12990,13096,13211,13317,13423,13529,13634,13750,13856,13961,14067,14183,14288,14394,14500,14615],
- 115:[11889,11987,12093,12200,12298,12404,12511,12609,12715,12822,12920,13026,13133,13231,13337,13444,13542,13648,13755,13853,13959],
- 27:[9576,9663,9743,9830,9910,9997,10078,10164,10245,10331,10412,10498,10579,10665,10746,10832,10913,10999,11080,11167,11247],
- 163:[12799,12907,13016,13135,13243,13352,13461,13580,13688,13797,13906,14014,14133,14242,14351,14459,14578,14687,14795,14904,15023],
- 235:[12556,12662,12769,12885,12992,13099,13205,13322,13428,13535,13642,13749,13865,13972,14078,14185,14301,14408,14515,14621,14738],
- 51:[13915,14034,14152,14281,14399,14517,14635,14764,14883,15001,15119,15237,15366,15484,15603,15721,15850,15968,16086,16205,16334],
- 143:[11800,11901,12001,12110,12210,12311,12411,12520,12621,12721,12821,12921,13031,13131,13231,13331,13441,13541,13641,13742,13851],
- 200:[12470,12573,12685,12796,12899,13011,13122,13225,13337,13448,13551,13663,13775,13878,13989,14101,14204,14315,14427,14530,14641],
- 13:[9088,9170,9246,9328,9405,9487,9563,9645,9722,9804,9880,9962,10039,10121,10198,10280,10356,10438,10515,10597,10673],
- 106:[14498,14621,14744,14878,15002,15125,15248,15382,15505,15629,15752,15875,16009,16133,16256,16379,16513,16636,16760,16883,17017],
- 445:[12897,13007,13116,13236,13346,13455,13565,13684,13794,13903,14013,14123,14242,14352,14461,14571,14690,14800,14910,15019,15139],
- 153:[13176,13288,13400,13522,13634,13746,13858,13980,14092,14204,14316,14428,14550,14662,14774,14886,15008,15120,15232,15344,15466],
- 296:[12509,12615,12721,12837,12943,13050,13156,13272,13378,13484,13591,13697,13813,13919,14025,14132,14248,14354,14460,14566,14682],
- 242:[11786,11883,11989,12094,12191,12297,12402,12500,12605,12711,12808,12913,13019,13116,13222,13327,13424,13530,13635,13733,13838],
- 418:[12761,12870,12978,13097,13205,13313,13422,13540,13649,13757,13865,13974,14092,14201,14309,14417,14536,14644,14753,14861,14979],
- 431:[13645,13761,13877,14003,14119,14235,14351,14477,14593,14709,14825,14941,15068,15184,15299,15415,15542,15658,15774,15890,16016],
- 386:[13283,13395,13508,13631,13744,13857,13970,14093,14206,14319,14432,14544,14667,14780,14893,15006,15129,15242,15355,15468,15591],
-};
 const trees=[
 ['狂','大蛇',5395424,1.1,2],
 ['骑','阔边帽',5398362,1.1,1],
@@ -49,237 +29,262 @@ const boss=t=>trees[t][0]+' · '+trees[t][1];
 const heroId=p=>p.id||(p.k?51:143);
 const cardOf=r=>heroData[heroId(r.p)];
 const allTrees=[0,1,2,3,4,5,6,7];
-const heroData={
- 70:{title:'枪冠斯卡哈',nick:'师匠',skills:'强化 2',charge:20,quick:true,up:true,bond:'绿卡 +15%',trees:[0,4],note:'2 技能给自己。不计神性和死灵特攻。'},
- 115:{title:'骑冠坂田金时',nick:'骑金时',skills:'1、2',charge:50,quick:true,bond:'提升出星率，不增伤',trees:[0,2],note:'按宝具前置绿卡提升计算，孔明与旧梅可以提高 OC。'},
- 27:{title:'骑冠牛若丸',nick:'牛若丸',skills:'强化 1、2',charge:0,quick:true,human:true,up:true,bond:'绿卡 +15%',trees:[0,2]},
- 163:{title:'他冠溶解莉莉丝',nick:'莉莉丝',skills:'强化 1、2、3',charge:30,quick:true,up:true,bond:'绿卡 +20%',trees:[0,5,7],pierce:true,note:'宝具前置解除强化。3 技能须强化，首回合即可获得宝威提升。'},
- 235:{title:'杀冠李书文',nick:'李书文',skills:'1、2、3',charge:0,stars:15,arts:true,up:true,human:true,pierce:true,bond:'蓝卡 +10%',trees:[0,1],note:'按终章时的 2 技能计算，出 15 星，不计后续强化的自充。'},
- 51:{title:'狂冠坂田金时',nick:'金时',charge:50,bond:'宝威 +30%',skills:'1、2',up:true,human:true,trees:allTrees},
- 143:{title:'枪冠恩奇都',nick:'小恩',charge:50,bond:'每回合回复 HP，不增伤',skills:'1、2、强化 3',up:true,trees:allTrees,cleanse:true,pierce:true},
- 200:{title:'弓冠浅上藤乃',nick:'藤乃',skills:'1、强化 2',charge:30,up:true,human:true,bond:'红卡 +10%',trees:[0,5],pierce:true,note:'2 技能必中，宝具对超巨大特攻。'},
- 13:{title:'弓冠罗宾汉',nick:'罗宾汉',skills:'1、强化 2、强化 3',charge:30,arts:true,human:true,bond:'蓝卡 +15%',trees:[0,5],pierce:true,note:'先上毒再开必中，按毒特攻计算。'},
- 106:{title:'仇冠贞德〔Alter〕',nick:'黑贞',skills:'2、强化 3',charge:50,up:true,human:true,bond:'红卡 +15%',trees:[0,1,7],note:'2 技能只算全体攻击 +20%，不计龙属性追加加成。'},
- 445:{title:'剑冠泳装帕森莉普',nick:'剑莉普',skills:'2、3 选自己',charge:50,bond:'红卡 +10%',trees:[0,6],note:'3 技能选自己取得宝威 +30%。计超巨大特攻，不计挨打加攻。'},
- 153:{title:'剑冠宫本武藏',nick:'武藏',skills:'2、3',charge:0,up:true,human:true,bond:'宝威 +30%',trees:[0,6],cleanse:true,pierce:true,note:'按终章时的天眼计算，2 技能无敌贯通，3 技能解除弱化。不计后续强化的自充和 OC。'},
- 296:{title:'骑冠尼莫',nick:'尼莫',skills:'强化 1、2、3',charge:30,arts:true,bond:'超巨大特攻 +15%',trees:[0,2],note:'按宝具超巨大特攻 150% 计算，不计水边或虚数空间。'},
- 242:{title:'裁冠阿斯特赖亚',nick:'阿斯特赖亚',skills:'1、2、3',charge:20,up:true,arts:true,bond:'蓝卡 +10%',trees:[0,3,7],pierce:true,note:'先用 2 出星再开 3。宝具无敌贯通，不计恶特攻。'},
- 418:{title:'月冠希耶尔',nick:'学姐',skills:'2、3',charge:50,human:true,bond:'宝威 +30%',trees:[0,6,7],pierce:true,note:'宝具自带必中。只用宝具首卡，不计重发牌后的连携和魔性特攻。'},
- 431:{title:'伪冠幻想之月',nick:'幻想之月',skills:'1、2、3',charge:50,bond:'宝威 +30%',trees:[0,2,7],note:'不计暗闇场地和恶特攻。'},
- 386:{title:'狂冠泳装阿尔托莉雅·卡斯特',nick:'狂呆',skills:'1、2、3',charge:70,arts:true,bond:'混沌、神性特攻均不触发',trees:allTrees,note:'2 技能给自己。按人类威胁特攻 150% 计算，混沌和神性特攻均不计。'}
-};
-const extraHeroes=t=>Object.keys(heroData).map(Number).filter(id=>![51,143].includes(id)&&heroData[id].trees.includes(t));
-const supports={
- O:{id:316,nick:'奥伯龙',cls:'伪',steps:'1、2、3',charge:70,stars:20,bond:'秩序特攻，空想树不触发'},
- D:{id:458,nick:'仇龙娘',cls:'仇',steps:'2、3',stars:30,bond:'退场充能，首回合不触发'},
- K:{id:314,nick:'光狐',cls:'杀',steps:'1、2、3',charge:50,stars:20,bond:'人之力特攻 +15%（术、枪）'},
- S:{id:271,nick:'弓南丁',cls:'弓',steps:'1、2、3',bond:'绿卡 +10%'},
- W:{id:37,nick:'孔明',cls:'术',steps:'强化 1、2、3',charge:50,oc:2,bond:'红卡 +15%'},
- R:{id:181,nick:'枪赖光',cls:'枪',steps:'2、3',bond:'红卡、绿卡 +10%'},
- Z:{id:34,nick:'莎翁',cls:'术',steps:'1、强化 2、3',charge:30,bond:'NP 获得量，首回合不增伤'},
- A:{id:284,nick:'术呆',cls:'术',steps:'1、2、3',charge:50,bond:'攻击 +10%'},
- B:{id:90,nick:'花嫁',cls:'剑',steps:'1、2、强化 3',charge:30,bond:'蓝卡 +15%'},
- V:{id:393,nick:'旺吉娜',cls:'降',steps:'2',bond:'宝威 +15%，人之力打手再 +15%'},
- M:{id:150,nick:'梅林',cls:'术',steps:'1、强化 2、3',charge:30,bond:'红卡 +10%'},
- L:{id:353,nick:'旧梅',cls:'伪',steps:'1、2',charge:20,oc:1,bond:'蓝卡 +10%'},
- T:{id:215,nick:'术斯卡蒂',cls:'术',steps:'1、2、3',charge:50,bond:'绿卡 +10%'},
- U:{id:357,nick:'水斯卡蒂',cls:'裁',steps:'1、2、3',charge:50,stars:15,bond:'红卡暴击威力，宝具不增伤'},
- N:{id:389,nick:'诺克',cls:'降',steps:'3、2',bond:'NP 获得量，首回合不增伤'}
-};
-// 无序列举 0、1、2 名辅助。保留旧版组合的标识，操作顺序单独处理。
+const heroIds=Object.keys(heroData).map(Number);
+const extraHeroes=()=>heroIds.filter(id=>id!==51&&id!==143);
+const growth={};
 const pool=Object.keys(supports);
 const lineups={solo:[]};
 for(const [i,a] of pool.entries()){
  lineups['+'+a]=[a];
  for(const b of pool.slice(i)){
-  if((a==='O'&&b==='M')||(a==='N'&&b==='N'))continue; // 梅林会被奥伯龙降低强化成功率，诺克互封技能。
-  const key=a==='O'?b:a==='W'&&b==='R'?'J':a==='A'&&b==='A'?'C':a+b;
+  if((a==='O'&&b==='M')||(a==='N'&&b==='N'))continue;
+  const key=a==='O'?b:a==='W'&&b==='R'?'J':a==='A'&&b==='A'?'C':a.length+b.length===2?a+b:a+'|'+b;
   lineups[key]=[a,b];
  }
 }
 const keys=Object.keys(lineups);
 const teamSize=s=>lineups[s].length+1;
-function teamName(s){
+const teamName=s=>{
  const [a,b]=lineups[s];
- if(!a)return '单人';
- if(a===b)return '双'+supports[a].nick;
- return lineups[s].map(k=>supports[k].nick).join('＋');
-}
+ return !a?'单人':a===b?'双'+supports[a].nick:lineups[s].map(k=>supports[k].nick).join('＋');
+};
 const bondBonus=[0,0,0,0,0,.2,.4,.6,.75,.9,1];
-const mult=[0,8,10,11,11.5,12];
 const colorName=h=>h.quick?'绿卡':h.arts?'蓝卡':'红卡';
-const npRates=h=>h.quick?(h.up?[0,16,20,22,23,24]:[0,12,16,18,19,20]):h.arts?(h.up?[0,12,15,16.5,17.25,18]:[0,9,12,13.5,14.25,15]):h.up?mult:[0,6,8,9,9.5,10];
 const atkOf=(p,mode='effect')=>growth[heroId(p)][p.lv-100]+p.fou+1000+(mode==='off'?0:100)+p.reward+p.main;
-const masterBoost=(p,s)=>p.friend&&!lineups[s].length?0:p.g;
 const simDefaults={append:20,start:10,affinity:30,grand:true,friendship:10};
-function conditions(t,i,s,p){
- const members=lineups[s],id=heroId(p),h=heroData[id];
- if(i<opening(t)||!h.trees.includes(t))return {stop:'未开放'};
- if(p.friend&&members.length===2&&members[0]===members[1])return {stop:'助战已占'};
- if(h.arts&&members.includes('N'))return {stop:'蓝卡封印'};
- if(t===0&&i<2&&!h.pierce&&!members.includes('S'))return {stop:'回避'};
- const sleep=t===5&&i<2&&(![51,13].includes(id)||members.some(k=>k!=='O'));
- if(sleep&&!members.includes('O'))return {stop:'睡眠'};
- const stars=(h.stars||0)+members.reduce((v,k)=>v+(supports[k].stars||0),0);
- const star=t===1&&i<4?Math.max(0,Math.ceil((30-stars)/20)):0;
- if(star>members.length)return {stop:'出星不足'};
- return {star,stars:stars+star*20,taunt:sleep};
+const classes=[106,103,104,105,102,100,101,120];
+const attributes=[200,200,202,201,200,203,202,204];
+const attrIds={sky:200,earth:201,human:202,star:203,beast:204};
+const hitClass={
+ 剑:[2,1,1,1,.5,1,2,1],弓:[2,1,1,1,1,2,.5,1],枪:[2,1,1,1,2,.5,1,1],
+ 骑:[2,1,2,.5,1,1,1,1],术:[2,.5,1,2,1,1,1,1],杀:[2,2,.5,1,1,1,1,1],
+ 狂:[1.5,1.5,1.5,1.5,1.5,1.5,1.5,1.5],他:[2,1.5,1.5,1.5,.5,2,.5,2],
+ 伪:[2,.5,2,.5,1.5,1.5,1.5,2],裁:[2,1,1,2,1,1,1,2],仇:[2,2,1,1,1,1,1,2],
+ 月:[2,1,1,1,1,1,2,2],降:[2,1,1,1,2,1,1,2],兽:[2,1,1,1,1,1,1,2]
+};
+function effectiveness(h,t){
+ const a=attrIds[h.attr],b=attributes[t];
+ const attr=a===b?1:a>=203||b>=203?(a+b===407?1.1:1):(a+1-200)%3===b-200?1.1:.9;
+ const cls=({弓:.95,枪:1.05,术:.9,杀:.9,狂:1.1,裁:1.1,仇:1.1})[h.cls]||1;
+ const advantage=h.id===377?(t===7?.5:1.5):h.id===417?(t===0?2:t===7?1:1):hitClass[h.cls][t];
+ return cls*advantage*attr;
 }
-// 每个职阶只有一个自有冠位。相同职阶的第二个原效绊位需要助战。
+const immuneSleep=u=>u.id===316||u.traits.includes(2667)||u.traits.includes(2810);
+const wild=u=>u.traits.includes(2632)||u.traits.includes(2821);
+const contractApplies=p=>[51,106].includes(heroId(p));
+for(const [id,h] of Object.entries(heroData)){
+ growth[id]=h.growth;
+ h.quick=h.color===3;h.arts=h.color===1;
+ h.up=h.rates[1]>=(h.aoe?[0,6,4,8]:[0,12,8,16])[h.color];
+ if(h.skills==='可跳过')h.skills='任一技能';
+ h.trees=allTrees;
+}
+function bondText(u){
+ const labels={card:'卡性能',np:'宝威',power:'特攻',atk:'攻击',charge:'充能',stars:'出星',flat:'固定伤害'};
+ return u.be.map(([k,v,a,b,c])=>{
+  const label=({4001:'蓝卡',4002:'红卡',4003:'绿卡'})[c?.[0]]||labels[k];
+  return label?' '+label+' +'+(['flat','stars','charge'].includes(k)?v:Math.round(v*100)+'%')+(a?.length||b?.length||c?.length>1?'（有条件）':''):'';
+ }).filter(Boolean).join('、').trim()||'未计首回合加成';
+}
+for(const u of [...Object.values(heroData),...Object.values(supports)])u.bond=bondText(u);
+function traitsMatch(req,traits){
+ if(!req?.length)return true;
+ let positive=false,match=false;
+ for(const id of req){
+  if(id<0){if(traits.includes(-id))return false}
+  else {positive=true;if(traits.includes(id))match=true}
+ }
+ return !positive||match;
+}
+const blank=()=>({atk:0,def:0,card:0,power:0,np:0,charge:0,stars:0,flat:0,oc:0,hit:0,sure:0,remove:0,strip:0,cleanse:0,ignore:0,evadeClear:0});
+function effects(list,h,foe,oc=1){
+ const totals=blank();
+ for(const [key,value,who,target,cards] of list){
+  if(!traitsMatch(who,h.traits)||!traitsMatch(target,foe))continue;
+  if(cards?.length&&!cards.every(id=>id===4000+h.color||id===4007||id===(h.aoe?4101:4102)||h.traits.includes(id)))continue;
+  totals[key]+=Array.isArray(value)?value[oc-1]:value;
+ }
+ return totals;
+}
+const plus=(a,b)=>{const v=blank();for(const k in v)v[k]=a[k]+b[k];return v};
+const empty=blank();
+const positions=Object.fromEntries(pool.map((k,i)=>[k,i+1]));
+const pairs=keys.map((s,index)=>{
+ const [a,b]=lineups[s],u=supports[a],v=supports[b];
+ return {s,index,a:positions[a]||0,b:positions[b]||0,n:lineups[s].length,u:u?.id||0,v:v?.id||0,
+  double:!!b&&a===b,oberon:a==='O'||b==='O',nok:a==='N'||b==='N',merlin:a==='M'||b==='M',
+  sleep:!!(u&&!immuneSleep(u)||v&&!immuneSleep(v))};
+});
+pairs.sort((a,b)=>a.n-b.n);const byName=Object.fromEntries(pairs.map(q=>[q.s,q]));
 function friendSlot(s,p,bonds){
- const members=lineups[s];
- // 优先自有，双同名优先借第二位。也可能只有第一位需要借用冠位。
- const candidates=p.friend?[0]:[-1,...members.map((_,j)=>j+1).reverse()];
- for(const slot of candidates){
-  if(members.length===2&&members[0]===members[1]&&slot<=0)continue;
-  const used=new Set(p.friend?[]:[heroData[heroId(p)].title[0]]);
+ const members=lineups[s],h=heroData[heroId(p)];
+ for(const slot of p.friend?[0]:members.length===2?[-1,2,1]:members.length?[-1,1]:[-1]){
+  const ids=new Set(p.friend?[]:[h.id]),used=new Set(p.friend?[]:[h.cls]);
   let valid=true;
   for(const [j,k] of members.entries()){
-   if(!bonds[j]||slot===j+1)continue;
-   const cls=supports[k].cls;
-   if(used.has(cls)){valid=false;break}
-   used.add(cls);
+   if(slot===j+1)continue;
+   const u=supports[k];
+   if(ids.has(u.id)||bonds[j]&&used.has(u.cls)){valid=false;break}
+   ids.add(u.id);if(bonds[j])used.add(u.cls);
   }
   if(valid)return slot;
  }
  return -2;
 }
-const contractApplies=p=>[51,106].includes(heroId(p));
-function battery(t,i,s,p,mode,config){
- const self=heroData[heroId(p)].charge;
- const bonus=t===6&&i<2?30:0,loss=t===0&&i<4?30:0;
- const start=config.append+config.start+(mode==='charge'?50:0);
- const supply=lineups[s].reduce((v,k)=>v+(k==='N'&&contractApplies(p)?30:supports[k].charge||0),0);
- return {start,loss,bonus,self,supply,total:Math.max(0,start-loss)+bonus+self+supply};
+// 按打手、目标和练度编译一次静态效果，配队遍历与手动模拟走同一套数值逻辑。
+function prepare(t,i,p,settings={}){
+ const cfg={...simDefaults,...settings},id=heroId(p),h=heroData[id];
+ const foe=[classes[t],attributes[t],1172,2076,5000,5010];
+ if(id===13)foe.push(3011);
+ const base=effects(h.fx,h,foe),bond=effects(h.be,h,foe);
+ const self=[null];
+ for(let oc=1;oc<=5;oc++){
+  const stats=oc===1?base:effects(h.fx,h,foe,oc);
+  const special=h.special&&foe.includes(h.special[0])?h.special[1][oc-1]:1;
+  self.push({stats,original:plus(stats,bond),special});
+ }
+ const sup=[{plain:empty,original:empty,useful:false}];
+ for(const k of pool){
+  const u=supports[k],plain=effects(u.fx,h,foe),extra=effects(u.be,h,foe);
+  if(k==='N'&&contractApplies(p)){plain.charge+=30;plain.atk+=.5}
+  sup.push({plain,original:plus(plain,extra),useful:!!(extra.card||extra.np||extra.atk||extra.power||extra.flat||extra.charge||extra.stars)});
+ }
+ const loss=t===0&&i<4&&!wild(h)?30:0,bonus=t===6&&i<4?30:0;
+ const initial=cfg.append+cfg.start;
+ const mc=[0,100,110,120,130,140,150,160,170,180,200][p.mc];
+ const up=(x,g)=>Math.floor(mc*x*(1000+Math.round(g*10))/1000)/1000;
+ const archer=cfg.grand&&h.cls==='弓';
+ const aoe=h.aoe&&i>=3?(i===3?.2:.5):0;
+ return {t,i,p,id,h,cfg,hp:trees[t][2],sup,self,initial,loss,bonus,archer,aoe,
+  lancer:cfg.grand&&h.cls==='枪',sleep:!immuneSleep(h),evade:t===0&&i<2,guard:t===4&&i<2,
+  atk:atkOf(p,cfg.mode),eff:effectiveness(h,t),
+  card:1+(p.cb+p.gb)/100+(archer?.2:0),power:1+bondBonus[cfg.friendship]+(h.aff.includes(classes[t])?cfg.affinity/100:0),
+  atkBuff:1+up(2,p.g),soloAtk:1+up(2,0),np:p.cn/100+ces[p.ce][4],mcNp:up(1,p.g),soloNp:up(1,0)};
 }
-function defaultMode(t,i,s,p){
- return [143,386].includes(heroId(p))||battery(t,i,s,p,'effect',simDefaults).total<100?'charge':'effect';
+function gate(c,q){
+ if(c.i<opening(c.t))return '未开放';
+ if(c.p.friend&&q.double||c.h.id===q.u&&c.h.id===q.v)return '助战已占';
+ if(c.h.arts&&q.nok&&c.id!==386)return '蓝卡封印';
+ if(c.id===389&&q.nok)return '技能封印';
+ if(c.id===316&&q.merlin)return '强化成功率';
+ if(c.t===5&&c.i<2&&(q.sleep||c.sleep)&&!q.oberon)return '睡眠';
+ return '';
 }
-
-
-// 配队搜索与手动模拟共用此函数。手动模式绝不自动更换礼装或成员。
+function run(c,q,mask,detail=false){
+ const a=mask&1?c.sup[q.a].original:c.sup[q.a].plain,b=mask&2?c.sup[q.b].original:c.sup[q.b].plain;
+ const {h,cfg,t,i,id}=c;
+ const oc=Math.min(5,1+c.self[1].stats.oc+a.oc+b.oc);
+ const member=c.self[oc],supply=a.charge+b.charge;
+ const mode=cfg.mode??(id===143||id===386||Math.max(0,c.initial-c.loss)+c.bonus+member.original.charge+supply<100?'charge':'effect');
+ const u=mode==='effect'?member.original:member.stats;
+ const start=c.initial+(mode==='charge'?50:0),total=Math.max(0,start-c.loss)+c.bonus+u.charge+supply;
+ if(!detail&&total<100)return 0;
+ const dispel=u.remove+a.remove+b.remove,strip=u.strip+a.strip+b.strip;
+ if(c.evade&&!c.lancer&&!dispel&&!strip&&!u.hit&&!a.hit&&!b.hit)return detail?{stop:'回避',s:q.s}:0;
+ const stars=u.stars+a.stars+b.stars,star=t===1&&i<4?Math.max(0,Math.ceil((30-stars)/20)):0;
+ if(star>q.n)return detail?{stop:'出星不足',s:q.s}:0;
+ const cleanse=u.cleanse+a.cleanse+b.cleanse;
+ const down=c.loss&&!cleanse?.3:t===3&&i<2&&cleanse<2?.2:0;
+ const defense=c.guard&&!dispel&&!c.lancer&&!u.ignore&&!a.ignore&&!b.ignore?Math.max(0,2-strip)*.15:0;
+ const solo=c.p.friend&&!q.n;
+ const card=c.card+u.card+a.card+b.card;
+ const attack=(solo?c.soloAtk:c.atkBuff)+u.atk+a.atk+b.atk+Math.min(1,c.aoe+u.def+a.def+b.def)-down-defense;
+ const np=c.np+(solo?c.soloNp:c.mcNp)+u.np+a.np+b.np+(c.archer&&(u.sure||a.sure||b.sure)?h.aoe?.4:.2:0);
+ const amp=q.oberon||id===316?2:1;
+ const power=c.power+u.power+a.power+b.power+(c.lancer&&(dispel||!(c.guard&&strip<2||c.evade&&!strip&&!u.evadeClear))?.5:0);
+ const flat=u.flat+a.flat+b.flat;
+ const eff=c.eff*member.special*(id===246&&c.evade&&!dispel&&!strip?2:1);
+ const rate=.23*.9*(h.quick?.8:h.arts?1:1.5)*eff*card*attack*(power+np*amp)*(1+i/10);
+ const dmg=Math.floor(c.atk*h.rates[c.p.np]*rate+1e-8)+flat;
+ if(!detail)return dmg;
+ const bonds=lineups[q.s].map((_,j)=>!!(mask&(1<<j)));
+ const slot=friendSlot(q.s,c.p,bonds),demand=bonds.filter(Boolean).length;
+ const taunt=t===5&&i<2&&(q.sleep||c.sleep);
+ const issue=cfg.friendship<10&&mode!=='off'?'羁绊未满 10 级':slot===-2?'冠位绊位冲突':total<100?'充能不足':'';
+ return {t,i,s:q.s,p:c.p,slot,demand,bond:demand,star,stars:stars+20*star,taunt,oc,down,atk:c.atk,g:solo?0:c.p.g,
+  gauge:{start,loss:c.loss,bonus:c.bonus,self:u.charge,supply,total},cfg:{...cfg,mode,bonds},dmg,gap:dmg-c.hp,issue,pass:!issue&&dmg>=c.hp,
+  cost:star+Number(c.p.ce!==0)+Number(taunt),factors:{card,attack,np,amp,power,eff,flat,rate,aoe:c.aoe,defense},
+  minAtk:Math.ceil((c.hp-flat)/(rate*h.rates[c.p.np])-1e-9),
+  minNP:h.rates.findIndex((r,l)=>l&&Math.floor(c.atk*r*rate+1e-8)+flat>=c.hp)};
+}
+const prepared=new WeakMap();
+function context(t,i,p){
+ const last=prepared.get(p);
+ if(last&&last.t===t&&last.i===i)return last;
+ const c=prepare(t,i,p);prepared.set(p,c);return c;
+}
 function simulate(t,i,s,p,settings={}){
- const h=heroData[heroId(p)],id=heroId(p),members=lineups[s],hp=trees[t][2];
- const gate=conditions(t,i,s,p);
- if(gate.stop)return {stop:gate.stop,s};
- const mode=settings.mode??defaultMode(t,i,s,p);
- const bonds=settings.bonds??members.map(()=>false);
- const slot=friendSlot(s,p,bonds);
- const cfg={...simDefaults,...settings,mode,bonds};
- const gauge=battery(t,i,s,p,mode,cfg),original=mode==='effect',arts=!!h.arts,quick=!!h.quick,buster=!arts&&!quick;
- const g=masterBoost(p,s);
- const lvBonus=[0,100,110,120,130,140,150,160,170,180,200][p.mc];
- const up=x=>Math.floor(lvBonus*x*(1000+Math.round(g*10))/1000)/1000;
- const oc=Math.min(5,1+members.reduce((v,k)=>v+(supports[k].oc||0),0));
- const human=t===2||t===6,sky=t===0||t===1||t===4;
- const archer=cfg.grand&&(id===13||id===200);
- let card=1+(p.cb+p.gb)/100,attack=1+up(2),np=p.cn/100+up(1)+ces[p.ce][4];
- let power=1+bondBonus[cfg.friendship],flat=0,eff=2;
- if(archer){card+=.2;np+=.2}
- if(t===0&&[143,153,115].includes(id))power+=cfg.affinity/100;
- switch(id){
-  case 70:
-   eff*=1.05;card+=.5+(original?.15:0);
-   if(cfg.grand&&!(t===4&&i<2))power+=.5;
-   break;
-  case 115:eff*=t===2?1.1:.9;card+=.3+.1+.2*(oc-1);flat+=150;break;
-  case 27:if(t===0)eff*=1.1;card+=.11+.2+(original?.15:0);attack+=.2;break;
-  case 163:if(t===0)eff*=.9;card+=.08+(original?.2:0)+.1+.05*(oc-1);attack+=.3;np+=.3;flat+=225;break;
-  case 235:eff*=.9*1.1;card+=.08+(original?.1:0);attack+=.5+.2+.05*(oc-1);break;
-  case 51:eff=1.1*1.5*trees[t][3];card+=.02;attack+=.5;if(original)np+=.3;flat+=125;break;
-  case 143:
-   eff=1.05*2*trees[t][4];card+=.5;attack+=.3+.05*(oc-1);
-   if(cfg.grand&&!(t===4&&i<2))power+=.5;
-   break;
-  case 200:eff*=.95*(t===0?1.1:1)*(1.5+.125*(oc-1));card+=.35+(original?.1:0);break;
-  case 13:eff*=.95*(t===0?1.1:1)*(2+.125*(oc-1));card+=.2+(original?.15:0);break;
-  case 106:eff*=1.1*(sky?1.1:1);card+=.5+(original?.15:0);attack+=.2;break;
-  case 445:eff*=(t===6?1.1:.9)*1.5;card+=.3+(original?.1:0)+.1+.05*(oc-1);np+=.3;flat+=200;break;
-  case 153:if(t===0)eff*=1.1;card+=.5;np+=(original?.3:0)+.3+.15*(oc-1);break;
-  case 296:eff*=(t===2?.9:1)*1.5;card+=.2;attack+=.15;np+=.15+.1+.05*(oc-1);if(original)power+=.15;flat+=200;break;
-  case 242:eff*=1.1*(t===3?1.1:1);card+=.1+(original?.1:0)+.3;attack+=.2;flat+=225;break;
-  case 418:if(t===0)eff*=1.1;card+=.3;np+=(original?.3:0)+.3+.075*(oc-1);break;
-  case 431:if(t===7)eff*=1.1;card+=.3;attack+=.2;np+=.2+(original?.3:0);break;
-  case 386:eff=1.1*1.5*1.5*(t===7?1.1:1);card+=.5;break;
- }
- for(const [j,k] of members.entries()){
-  const bond=bonds[j];
-  switch(k){
-   case 'O':np+=.3;if(buster)card+=.5;break;
-   case 'D':if(buster)card+=.5;attack+=.2;break;
-   case 'K':if(buster)card+=.5;if(human)power+=bond?.65:.5;break;
-   case 'S':attack+=.2;np+=.3;if(bond&&quick)card+=.1;break;
-   case 'T':attack+=.3;if(quick)card+=bond?.6:.5;break;
-   case 'U':attack+=.2;if(quick)card+=.65;if(buster)card+=.15;break;
-   case 'N':attack+=contractApplies(p)?.7:.2;np+=.2;break;
-   case 'W':attack+=.3;np+=.3;flat+=500;if(bond&&buster)card+=.15;break;
-   case 'R':attack+=.2;if(buster)card+=.4;if(bond&&!arts)card+=.1;break;
-   case 'Z':if(buster)card+=.4;np+=.2;break;
-   case 'A':attack+=bond?.3:.2;power+=.5;if(arts)card+=.5;break;
-   case 'B':attack+=.4;if(sky)power+=.3;if(arts&&bond)card+=.15;break;
-   case 'V':attack+=.2;if(h.human)np+=.3;if(bond)np+=h.human?.3:.15;break;
-   case 'M':attack+=.2;if(buster)card+=bond?.6:.5;break;
-   case 'L':attack+=.2;if(arts)card+=bond?.6:.5;break;
-  }
- }
- let down=0;
- if(!h.cleanse&&!members.includes('R')){
-  if(t===0&&i<4&&!members.includes('S'))down=.3;
-  if(t===3&&i<2&&members.filter(k=>k==='S').length<2)down=.2;
- }
- attack-=down;
- if(t===4&&i<2&&id!==51&&!([143,70].includes(id)&&cfg.grand))attack-=.3;
- const atk=atkOf(p,mode),rates=npRates(h),amp=members.includes('O')?2:1;
- const rate=.23*.9*(quick?.8:arts?1:1.5)*eff*card*attack*(power+np*amp)*(1+i/10);
- const hit=(v,l)=>Math.floor(v*rates[l]*rate+1e-8)+flat;
- const dmg=hit(atk,p.np),gap=dmg-hp,demand=bonds.filter(Boolean).length;
- const issue=cfg.friendship<10&&mode!=='off'?'羁绊未满 10 级':slot===-2?'冠位绊位冲突':gauge.total<100?'充能不足':'';
- return {t,i,s,p,...gate,cfg,gauge,slot,g,oc,down,atk,dmg,gap,issue,pass:!issue&&gap>=0,
-  demand,bond:demand,cost:gate.star+Number(p.ce!==0)+Number(gate.taunt),
-  factors:{card,attack,np,amp,power,eff,flat,rate},
-  minAtk:Math.ceil((hp-flat)/(rate*rates[p.np])-1e-9),minNP:rates.findIndex((_,l)=>l&&hit(atk,l)>=hp)};
+ const c=Object.keys(settings).some(k=>k!=='bonds')?prepare(t,i,p,settings):context(t,i,p),q=byName[s];
+ const stop=gate(c,q);
+ if(stop)return {s,stop};
+ return run(c,q,(settings.bonds?.[0]?1:0)+(settings.bonds?.[1]?2:0),true);
 }
 function baseDamage(t,i,s,p,useBond=false){
  return simulate(t,i,s,p,{bonds:lineups[s].map((k,j)=>useBond&&j===(s==='J'?0:lineups[s].length-1))});
 }
+// 优先无绊位，再比较单绊，最后尝试双绊。两名同职阶辅助的额外位置需要助战。
+function bestMask(c,q,d){
+ if(d>=c.hp)return 0;
+ if(!d)return -1;
+ const x=c.sup[q.a].useful,y=c.sup[q.b].useful;
+ const first=x?run(c,q,1):0,second=y?run(c,q,2):0;
+ if(first>=c.hp&&first>=second&&friendSlot(q.s,c.p,[true,false])!==-2)return 1;
+ if(second>=c.hp&&friendSlot(q.s,c.p,[false,true])!==-2)return 2;
+ if(first>=c.hp&&friendSlot(q.s,c.p,[true,false])!==-2)return 1;
+ if(x&&y&&run(c,q,3)>=c.hp&&friendSlot(q.s,c.p,[true,true])!==-2)return 3;
+ return -1;
+}
 function evaluate(t,i,s,p){
- const plain=baseDamage(t,i,s,p);
- if(plain.stop)return plain;
- if(plain.issue)return {stop:plain.issue,s};
- if(plain.pass)return plain;
- const members=lineups[s],h=heroData[heroId(p)];
- const useful=members.map(k=>'AV'.includes(k)||(h.arts?'BL':h.quick?'SRT':'WRM').includes(k)||(k==='K'&&[2,6].includes(t)));
- // 先尝试单个有效绊位，再尝试两人同时携带。同一组合只返回一条记录。
- let best;
- for(let mask=1;mask<(1<<members.length);mask++){
-  const bonds=members.map((_,j)=>Boolean(mask&(1<<j)));
-  if(bonds.some((on,j)=>on&&!useful[j]))continue;
-  const r=simulate(t,i,s,p,{bonds});
-  if(r.pass&&(!best||r.demand<best.demand||r.demand===best.demand&&r.dmg>best.dmg))best=r;
- }
- return best||plain;
+ const c=context(t,i,p),q=byName[s],stop=gate(c,q);
+ if(stop)return {s,stop};
+ const mask=bestMask(c,q,run(c,q,0));
+ const r=run(c,q,Math.max(0,mask),true);
+ return r.issue?{stop:r.issue,s}:r;
 }
 const requirements=r=>r.star+Number(r.taunt)+r.demand;
 const priority=r=>r.p.k?0:r.p.id?2:1;
 const ranking=(a,b)=>Number(!!requirements(a))-Number(!!requirements(b))||teamSize(a.s)-teamSize(b.s)||requirements(a)-requirements(b)||a.cost-b.cost||priority(a)-priority(b)||b.dmg-a.dmg;
-function alternatives(t,i,p){
- return keys.map(s=>evaluate(t,i,s,p)).filter(r=>!r.stop);
+function scan(c,rows,limit=3,keepMiss=false){
+ let best=0,miss;
+ for(const q of pairs){
+  if(q.n>=limit)break;
+  if(gate(c,q))continue;
+  const d=run(c,q,0);
+  if(!d)continue;
+  const mask=bestMask(c,q,d);
+  if(mask<0){
+   if(keepMiss&&d>best){best=d;miss=q}
+   continue;
+  }
+  const dmg=mask?run(c,q,mask):d;
+  const star=c.t===1&&c.i<4?Math.max(0,Math.ceil((30-c.self[1].stats.stars-c.sup[q.a].plain.stars-c.sup[q.b].plain.stars)/20)):0;
+  const taunt=c.t===5&&c.i<2&&(q.sleep||c.sleep);
+  rows.push({p:c.p,t:c.t,i:c.i,s:q.s,mask,dmg,gap:dmg-c.hp,pass:true,star,taunt,demand:mask===3?2:+!!mask,cost:star+Number(c.p.ce!==0)+Number(taunt)});
+ }
+ return miss?run(c,miss,0,true):null;
+}
+function expandTeam(r){
+ return r.cfg?r:run(context(r.t,r.i,r.p),byName[r.s],r.mask,true);
 }
 function kintokiTeams(t,i,p){
  if(i<opening(t))return {rows:[],best:{stop:'未开放'}};
- const available=alternatives(t,i,p).sort((a,b)=>b.dmg-a.dmg);
- const rows=available.filter(r=>r.pass).sort((a,b)=>requirements(a)-requirements(b));
- return {best:rows[0]||available[0]||{stop:'无可用队伍'},rows};
+ const rows=[],miss=scan(context(t,i,p),rows,3,true);
+ rows.sort((a,b)=>requirements(a)-requirements(b)||b.dmg-a.dmg);
+ if(rows.length)rows[0]=expandTeam(rows[0]);
+ return {best:rows[0]||miss||{stop:'无可用队伍'},rows};
 }
-function gather(t,i,player,{ce,boost,ownEnki=false}){
+function gather(t,i,player,{ce,boost,ownEnki=false},limit=3){
+ if(i<opening(t))return [];
  const main=ces[ce][2];
  const kintoki={...player,ce,g:boost,main:ce===player.ce?player.main:main};
  const enki={...defaults,k:false,friend:!ownEnki,mc:player.mc,ce,main,g:boost};
- const rows=[...alternatives(t,i,kintoki),...alternatives(t,i,enki)];
- for(const id of extraHeroes(t))rows.push(...alternatives(t,i,{...enki,id,friend:false}));
- return rows.filter(r=>r.pass).sort(ranking);
+ const rows=[];
+ for(const id of [51,143,...extraHeroes()]){
+  const p=id===51?kintoki:id===143?enki:{...enki,id,friend:false};
+  scan(context(t,i,p),rows,limit);
+ }
+ return rows.sort(ranking);
 }
-
 // 日服追忆战 α。每对数字依次为素材 ID、样本内掉落总件数（已合并每组数量）。
 const lootQuests=[
  {"id":4000806,"ap":40,"runs":11113,"materials":[[6518,4021],[6528,5240],[6514,10093],[6535,10617],[6516,15535],[6534,14743]],"extra":[[2107,2318],[6207,6421],[6107,6538],[6007,6489],[102,14589],[9770500,57487]],"qp":85665410000},

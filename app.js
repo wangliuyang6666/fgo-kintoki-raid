@@ -204,153 +204,188 @@ $('loot').onkeydown=e=>{
 draw();
 
 // 主页配置仅在主页修改，推荐筛选只在本次弹窗内生效。
-function renderFilterToggle(){
- const {all,filters,size,partner}=view;
- const expanded=view.expanded[all]??false;
- $('filterPanel').hidden=!all||!expanded;
- $('teamTools').hidden=!expanded;
- $('filterToggle').setAttribute('aria-expanded',String(expanded));
- $('filterAction').textContent=expanded?'收起筛选':'展开筛选';
- const summary=[];
- if(!expanded){
-  if(all){
-   const {dps,ce,boost,ownEnki}=filters;
-   const enki=(ownEnki?'自有':'借用')+'小恩';
-   if(dps.length!==1)summary.push(dps.length?dps.length+' 位打手':'全部打手');
-   else if(dps[0]!==143)summary.push(heroData[dps[0]].nick);
-   if(!dps.length||dps.includes(143))summary.push(enki);
-   summary.push(ces[ce][0],'强化 '+boost+'%');
-  }
-  if(size)summary.push(size+' 人');
-  if(partner)summary.push($('partner').selectedOptions[0].text);
-  if(!summary.length)summary.push('全部人数','不限辅助');
- }
- $('filterSummary').textContent=summary.join(' · ');
-}
-$('filterToggle').onclick=()=>{
- view.expanded[view.all]=$('teamTools').hidden;
- renderFilterToggle();
- $('teamBody').scrollTop=0;
-};
-const view={t:0,i:0,all:false,rows:[],pick:0,filters:null,size:0,partner:''};
-$('sizes').innerHTML=segments('size',[0,1,2,3].map(n=>[n,(n?n+' 人':'全部')+'<span></span>']));
-add($('partner'),'','不限辅助');
-add($('partner'),'noO','不用奥伯龙');
-for(const k of pool)add($('partner'),k,'含'+supports[k].nick);
-$('sizes').onchange=e=>{view.size=+e.target.value;renderTeams(true)};
-$('partner').onchange=e=>{view.partner=e.target.value;renderTeams(true)};
+const view={rows:[],pick:0,choices:[]};
+bindFilterPanel();
 function selectScope(all){
- view.all=all;
+ view.all=all;view.focusHero=null;
  $('teamBody').scrollTop=0;
  renderTeams();
 }
-bindFilterPanel((name,value)=>{
- view.filters[name]=value;
- renderTeams(true);
-});
 function openTeams(t,i){
- const filters=recommendationFilters(player);
- const suggest=!kintokiTeams(t,i,player).rows.length&&recommendedTeams(t,i,player,filters).rows.length>0;
- Object.assign(view,{t,i,filters,size:0,partner:'',expanded:{}});
- buildFilterPanel(t,player);
+ const filters=defaultConfig(),primary=kintokiTeams(t,i,player);
+ Object.assign(view,{t,i,filters,search:searchDefaults(),grouped:false,focusHero:null,cache:null,primary,primaryStage:i,small:null});
+ buildFilterPanel();
  $('teamIcon').innerHTML=badge(t);
  $('treeTitle').textContent=boss(t);
  $('treeHp').textContent='HP '+fmt(trees[t][2]);
  $('detailStage').replaceChildren();
  for(const v of range(opening(t),7))add($('detailStage'),v,'削弱 '+v*10+'%');
  $('detailStage').value=i;
- selectScope(suggest);
+ selectScope(!primary.rows.length);
  $('teams').showModal();
  scrollToPick();
 }
+let pending;
+function cancelJob(){
+ pending?.worker?.terminate();pending=null;
+}
+$('teams').addEventListener('close',()=>{
+ if($('teams').open)return;
+ cancelJob();view.rows=[];view.choices=[];view.cache=null;
+});
+function recommendations(t,i,filters){
+ const key=[t,i,filters.ce,filters.boost,!!filters.ownEnki].join();
+ if(view.cache?.key===key){cancelJob();return view.cache.rows}
+ if(pending?.key===key)return null;
+ cancelJob();
+ const job=pending={key};
+ const complete=rows=>{
+  if(pending!==job)return;
+  cancelJob();view.cache={key,rows};renderTeams();
+ };
+ const fallback=()=>setTimeout(()=>{
+  if(pending===job)complete(gather(t,i,player,filters));
+ },0);
+ try{
+  const worker=job.worker=new Worker('team-worker.js');
+  worker.onerror=e=>{e.preventDefault();worker.terminate();fallback()};
+  worker.onmessage=({data:{players,data}})=>{
+   if(pending!==job)return;
+   const rows=[];
+   for(let j=0;j<data.length;j+=4){
+    const p=players[data[j]],s=keys[data[j+1]],dmg=data[j+2],flags=data[j+3];
+    const mask=flags&3,star=(flags>>2)&3,taunt=!!(flags&16);
+    rows.push({p,t,i,s,dmg,mask,star,taunt,demand:mask===3?2:+!!mask,pass:true,gap:dmg-trees[t][2],cost:star+Number(taunt)+Number(p.ce!==0)});
+   }
+   complete(rows);
+  };
+  worker.postMessage({t,i,player,config:filters});
+ }catch{fallback()}
+ return null;
+}
+
 function mechanic(t,i){
- if(t===0)return i<2?'开场回避、减攻 30% 并扣除 30 NP。金时需要弓南丁解除回避。':i<4?'开场减攻 30%，扣除 30 NP。':'';
+ if(t===0)return i<2?'开场回避、减攻 30% 并扣除 30 NP。枪龙娘可解除回避，弓南丁还可解除减攻。':i<4?'开场减攻 30%，扣除 30 NP。':'';
  if(t===1)return i<4?'首回合需 30 星。已检查技能和出星礼装。':'';
  if(t===2)return i<2?'打手必须第一个使用技能，避免宝具被封印。':'';
  if(t===3)return i<2?'开场减攻 20%。恩奇都先开 3 技能解除弱化。':'';
  if(t===4)return i<2?'金时宝具无视防御。恩奇都按枪冠解除防御强化计算。':'';
  if(t===5)return i<2?'开场随机睡眠。需要挡睡眠时，请按详情为奥伯龙装备嘲讽礼装。':'';
- if(t===6)return i<2?'开场获得 30 NP，已计入充能。':'';
- return i===4?'光谱 40% 阶段会限制非冠位从者，本表按冠位打手计算。':'额外职阶打手对光谱按 2 倍克制计算。';
+ if(t===6)return i<4?'开场获得 30 NP，已计入充能。':'';
+ return i<=5?'光谱 40% 至 50% 阶段会限制非冠位从者，本表按冠位打手计算。':'额外职阶打手对光谱按 2 倍克制计算。';
 }
-function renderTeams(keepSelection=false){
- const {t,i,all,filters,size,partner}=view;
- const previous=keepSelection&&view.rows[view.pick];
- const primary=kintokiTeams(t,i,player),original=primary.best;
+$('groupToggle').onclick=()=>{view.grouped=!view.grouped;renderTeams(null)};
+$('backGroups').onclick=()=>renderTeams(null);
+function renderTeams(focusHero=view.focusHero){
+ const {t,i,all,filters}=view,f=currentSearch();
+ if(view.primaryStage!==i){
+  view.primary=kintokiTeams(t,i,player);view.primaryStage=i;view.small=null;
+ }
+ const primary=view.primary,original=primary.best;
  $('mechanic').textContent=mechanic(t,i);
  $('shortfall').textContent=original.stop?'主页金时受限 · '+original.stop:original.gap<0?
   `主页金时还差 ${fmt(-original.gap)} 伤害（${teamName(original.s)}）。`:'';
  $('kintoki').setAttribute('aria-pressed',!all);
  $('everyone').setAttribute('aria-pressed',all);
- $('partner').value=partner;
- renderFilterToggle();
- const choices=all?gather(t,i,player,filters):primary.rows;
- const {rows,counts,sizes}=filterTeams(choices,all?filters.dps:[],size,partner);
- if(all)updateFilterPanel(filters,counts);
- const few=$('fewTeams');
- few.hidden=true;
- if(!all&&size!==3&&!partner){
-  const small=recommendedTeams(t,i,player,filters).rows.filter(r=>teamSize(r.s)<3&&(!size||teamSize(r.s)===size)&&!r.p.k);
-  if(small.length){
-   const names=[1,2].map(n=>{
-    const num=small.filter(r=>teamSize(r.s)===n).length;
-    return num&&num+' 组'+(n===1?'单人':'双人')+'队';
-   }).filter(Boolean);
-   few.textContent='其他打手有 '+names.join('、')+'，查看推荐';
-   few.hidden=false;
-   few.onclick=()=>{view.size=size||Math.min(...small.map(r=>teamSize(r.s)));selectScope(true);$('everyone').focus()};
-  }
- }
+ updateControls();
+ if(!all)cancelJob();
+ const choices=all?recommendations(t,i,filters):primary.rows;
+ $('fewTeams').hidden=true;
+ $('pickHeroes').disabled=$('pickHelpers').disabled=!choices;
+ view.choices=choices||[];
+ const {rows:matches,sizes}=searchTeams(view.choices,focusHero?{...f,dps:[focusHero]}:f);
+ const group=all&&view.grouped;
+ const grouped=group?groupTeams(matches):null;
+ view.groups=grouped&&grouped.groups.size>1&&!focusHero?grouped.groups:null;
+ view.focusHero=focusHero;
+ const rows=view.groups?grouped.first:matches;
+ $('groupToggle').hidden=!all;
+ $('groupToggle').setAttribute('aria-pressed',group);
+ $('backGroups').hidden=!focusHero;
+ if(focusHero)$('backGroups').textContent='返回打手分组 · '+heroData[focusHero].nick+' '+fmt(rows.length)+' 组';
  for(const input of $('sizes').querySelectorAll('input')){
-  input.checked=+input.value===size;
-  input.nextElementSibling.querySelector('span').textContent=sizes[input.value];
+  input.nextElementSibling.querySelector('span').textContent=choices?fmt(sizes[input.value]):'';
  }
  view.rows=rows;
- $('matchCount').innerHTML=`<b>${rows.length}</b> 组可击杀`;
- const empty=!rows.length;
- $('list').hidden=$('mobileList').hidden=empty;
- document.querySelector('.split').classList.toggle('empty',empty);
- $('mobileList').replaceChildren();
- $('list').replaceChildren();
- if(empty){
-  const title=!all&&!primary.rows.length?'当前金时配置无法击杀':'没有符合条件的配队';
-  const ownSolo=all&&size===1&&!filters.ownEnki&&(!filters.dps.length||filters.dps.includes(143))&&(!partner||partner==='noO')&&simulate(t,i,'solo',{...defaults,ce:filters.ce,main:ces[filters.ce][2],mc:player.mc,g:filters.boost,k:false}).pass;
-  const desc=ownSolo?'借用打手单人无法享受御主强化。切换为自有小恩即可达标。':size===1?'单人队必须能自行充满 NP 并应对关卡机制。可试试狂树或弓树的小恩。':size||partner?'可调整人数或辅助条件。':all?'可更换打手、礼装或削弱阶段。':'可查看其他打手和礼装搭配。';
-  $('detail').innerHTML=`<div class="noTeam"><h3>${title}</h3><p>${desc}</p>${all?'':'<button id="recoverTeams">查看配队推荐</button>'}</div>`;
-  if(ownSolo){
-   const own=document.createElement('button');
-   own.id='recoverTeams';own.textContent='切换为自有小恩';
-   own.onclick=()=>{filters.ownEnki=1;renderTeams()};
-   $('detail').querySelector('.noTeam').append(own);
-  }
-  if(!all)$('recoverTeams').onclick=()=>{selectScope(true);$('everyone').focus()};
+ $('matchCount').innerHTML=choices?`<b>${fmt(focusHero?rows.length:matches.length)}</b> 组可击杀`:'正在计算配队…';
+ $('pager').hidden=rows.length<=pageSize;
+ $('resultsPane').hidden=!rows.length;
+ document.querySelector('.split').classList.toggle('empty',!rows.length);
+ $('mobileList').replaceChildren();$('list').replaceChildren();
+ if(!choices){
+  $('detail').innerHTML='<div class="noTeam waiting"><span></span>正在计算所有打手的可用组合…</div>';
   return;
  }
+ const active=!$('resetSearch').disabled;
+ if(!all&&!active){
+  const small=view.small??=gather(t,i,player,defaultConfig(),2).filter(r=>!r.p.k);
+  if(small.length){
+   const n=Math.min(...small.map(r=>teamSize(r.s)));
+   $('fewTeams').hidden=false;
+   $('fewTeams').textContent='其他打手有 '+fmt(small.filter(r=>teamSize(r.s)===n).length)+' 组'+n+' 人队，查看推荐';
+   $('fewTeams').onclick=()=>{view.search.size=n;selectScope(true)};
+  }
+ }
+ if(!rows.length){
+  const ownSolo=all&&f.size===1&&!filters.ownEnki&&(!f.dps.length||f.dps.includes(143))&&!f.include.length&&!f.query&&!f.cls&&!f.color&&!f.area&&simulate(t,i,'solo',{...defaults,ce:filters.ce,main:ces[filters.ce][2],mc:player.mc,g:filters.boost,k:false}).pass;
+  const title=!all&&!primary.rows.length?'当前金时配置无法击杀':'没有匹配的配队';
+  const desc=ownSolo?'借用打手单人无法享受御主强化，可切换为自有小恩。':!all?'当前仅搜索金时配队。可在配队推荐中搜索全部打手。':f.query?'检查队员名称或编号，多位队员用空格分开。':'可尝试减少限制、更换礼装或调整削弱阶段。';
+  $('detail').innerHTML=`<div class="noTeam"><h3>${title}</h3><p>${desc}</p><div id="emptyActions"></div></div>`;
+  const action=(text,fn)=>{
+   const b=document.createElement('button');b.textContent=text;b.onclick=fn;$('emptyActions').append(b);
+  };
+  if(ownSolo)action('切换为自有小恩',()=>{filters.ownEnki=1;renderTeams()});
+  if(!all)action('在配队推荐中查找',()=>selectScope(true));
+  if(focusHero)action('返回打手分组',()=>renderTeams(null));
+  if(active)action('清空筛选',resetSearch);
+  return;
+ }
+ showPage(0);
+}
+const pageSize=60;
+$('prevPage').onclick=()=>showPage(view.offset-pageSize);
+$('nextPage').onclick=()=>showPage(view.offset+pageSize);
+function jumpPage(){
+ const max=Math.ceil(view.rows.length/pageSize);
+ const page=Math.min(max,Math.max(1,Math.trunc(+$('pageIndex').value)||1));
+ if(max)showPage((page-1)*pageSize);
+}
+$('pageIndex').onchange=jumpPage;
+$('pageIndex').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();jumpPage();e.target.select()}};
+function showPage(selected){
+ const {rows,all}=view;
+ if(selected<0||selected>=rows.length)return;
+ view.offset=Math.floor(selected/pageSize)*pageSize;
+ const end=Math.min(rows.length,view.offset+pageSize);
+ $('prevPage').disabled=!view.offset;
+ $('nextPage').disabled=end===rows.length;
+ $('pageCount').textContent=$('pageIndex').max=Math.ceil(rows.length/pageSize);
+ $('pageIndex').value=Math.floor(selected/pageSize)+1;
  const cards=[],options=[];
- rows.forEach((r,j)=>{
+ for(let j=view.offset;j<end;j++){
+  const r=rows[j]=expandTeam(rows[j]);
   const name=teamName(r.s),damage=wan(r.dmg)+' 万',h=cardOf(r);
   const top=all?`<b>${h.nick}</b><small class="origin">${r.p.friend?'助战':'自有'}</small><span>${name}</span>`:`<b>${name}</b>`;
   const extra=[r.cfg.mode==='charge'&&![143,386].includes(heroId(r.p))&&'初始 NP 绊礼装',r.star&&'出星',r.taunt&&'嘲讽',r.demand&&'辅助绊'].filter(Boolean).join('、');
   const sub=damage+(extra?' · 需'+extra:'');
-  const label=teamSize(r.s)+' 人';
+  const label=view.groups?fmt(view.groups.get(heroId(r.p)))+' 组':teamSize(r.s)+' 人';
   options.push(`<option value="${j}">${label} · ${all?h.nick+' · ':''}${name}　${sub}</option>`);
-  cards.push(`<button data-row="${j}">${all||teamSize(r.s)===1?pic(heroId(r.p),'face'):pair(r.s)}<span>${top}<small class="sub">${sub}</small></span><small class="sizeTag">${label}</small></button>`);
- });
+  cards.push(`<button data-row="${j}">${all||teamSize(r.s)===1?pic(h.id,'face'):pair(r.s)}<span>${top}<small class="sub">${sub}</small></span><small class="sizeTag">${label}</small></button>`);
+ }
  $('mobileList').innerHTML=options.join('');
  $('list').innerHTML=cards.join('');
- const selected=previous?rows.findIndex(r=>r.s===previous.s&&heroId(r.p)===heroId(previous.p)):-1;
- pickTeam(Math.max(0,selected));
+ pickTeam(selected);
  scrollToPick();
 }
 function scrollToPick(){
- const chosen=$('list').children[view.pick];
+ const chosen=$('list').children[view.pick-view.offset];
  if(chosen)$('list').scrollTop=chosen.offsetTop-9;
 }
 function pickTeam(j){
  const buttons=$('list').children;
- if(buttons[view.pick])buttons[view.pick].setAttribute('aria-pressed','false');
+ if(buttons[view.pick-view.offset])buttons[view.pick-view.offset].setAttribute('aria-pressed','false');
  view.pick=j;$('mobileList').value=j;
- buttons[j].setAttribute('aria-pressed','true');
+ buttons[j-view.offset].setAttribute('aria-pressed','true');
  renderDetail();
  $('detail').scrollTop=0;
 }
@@ -364,14 +399,20 @@ function teamNotes(r){
  const notes=[];
  notes.push(`充能合计 ${gauge.total}%（${chargeText(r)}）。初始含魔力装填 ${cfg.append}%、冠位 ${cfg.start}%。`);
  if(h.note)notes.push(h.note);
- if(t===0&&(id===143||id===153))notes.push('对狂攻击适性按满级 +30% 计算。');
- if(t===0&&i<2&&!h.pierce)notes.push('弓南丁 1 解除回避和减攻。');
+ if(h.id===386&&members.includes('N'))notes.push('狂呆不受诺克 3 的蓝卡封印影响。');
+ if(h.id===391||h.id===312||h.id===394||h.id===448)notes.push('当前按'+(h.aoe?'全体':'单体')+'宝具计算，请按上方流程选择对应形态。');
+ if(h.aff.includes(classes[t]))notes.push('对'+trees[t][0]+'攻击适性按满级 +30% 计算。');
+ if(h.aoe&&i>=3)notes.push('光炮额外降防 '+(i===3?20:50)+'%，降防合计最多计 100%。');
+ if(members.includes('E'))notes.push('枪龙娘 1 技能加攻 20%'+(h.traits.includes(2)?'，女性打手再加 20%':'')+'。2 技能降防 20% 并解除一个强化。3 技能只对她自己生效。');
+ if(members.includes('x289'))notes.push('水阿比 3 先开，按睡眠及降防命中计算。');
+ if(t===2&&i<2)notes.push('打手先用技能，避免宝具封印。');
+ if(t===0&&i<2&&members.includes('S'))notes.push('弓南丁 1 解除回避和减攻。');
  if(r.taunt)notes.push('奥伯龙须带开场嘲讽礼装，以精神异常无效挡睡眠。');
  if(t===1&&i<4)notes.push(`出星合计 ${r.stars}，${star?'含 '+star+' 张出场 20 星礼装。':'无需出星礼装。'}`);
  if(p.friend&&!members.length)notes.push('借用打手单人不计自有前排御主强化，按 0% 计算。');
  else if(g>0)notes.push((p.friend?'自有前排至少一位冠位辅助':'自有冠位'+h.nick)+'须提供 '+g+'% 御主强化。');
  if(members.includes('N'))notes.push('其他从者技能用完再开诺克 2。'+(contractApplies(p)?'随后开诺克 1 充能 30%。'+(p.k?'金时别开 3。':''):'打手可能抵抗封印，不计 50% 攻击和额外充能。'));
- if(oc>1&&[143,13,153,200,445,418,296,115,163,235].includes(id))notes.push('宝具效果按 OC'+oc+' 计算。');
+ if(oc>1)notes.push('宝具效果按 OC'+oc+' 计算。');
  if(down)notes.push('已扣除开场减攻 '+down*100+'%。');
  if(r.demand)notes.push('标注羁绊礼装的辅助须为冠位，额外绊位选原效果。');
  return notes;
@@ -379,20 +420,21 @@ function teamNotes(r){
 function renderDetail(){
  const r=view.rows[view.pick],{p,s,star,cfg}=r;
  const {ce,main,reward}=p,id=heroId(p),h=cardOf(r),hero=h.nick;
- const heroSteps=id===143&&r.t===3&&r.i<2?'强化 3、1、2':h.skills;
+ const heroSteps=id===143&&r.t===3&&r.i<2?'强化 3、1、2':h.skills==='任一技能'&&!(r.t===2&&r.i<2)?'可跳过':h.skills;
  const members=lineups[s];
  const support=members.map((k,j)=>{
-  const slot=r.taunt&&j===0?'嘲讽礼装（如看板娘）':j<star?'出场 20 星礼装（如满破至锦鲤鱼图）':'任意加成礼装';
+  const slot=r.taunt&&k==='O'&&j===members.indexOf('O')?'嘲讽礼装（如看板娘）':j<star?'出场 20 星礼装（如满破至锦鲤鱼图）':'任意加成礼装';
   return `<div class="unit">${pic(supports[k].id)}<span><b>${memberLabel(r,j)}</b><small>${slot}${cfg.bonds[j]?'<br>羁绊礼装 · '+supports[k].bond:''}</small></span></div>`;
  }).join('');
- const sequence=[[hero,heroSteps],...members.map((k,j)=>[memberLabel(r,j),k==='N'&&contractApplies(p)?'3、2、1':supports[k].steps]),['极地服','2'],[hero,'宝具']];
+ const sequence=[[hero,heroSteps],...members.map((k,j)=>[memberLabel(r,j),k==='N'&&contractApplies(p)?'3、2、1':supports[k].steps,k]).sort((a,b)=>Number(a[2]==='N')-Number(b[2]==='N')),['极地服','2'],[hero,'宝具']];
  const color=colorName(h);
  $('detail').innerHTML=`
+  ${view.groups?`<div class="groupLead"><span>${h.nick} · ${fmt(view.groups.get(id))} 组，当前显示首组</span><button id="openGroup">查看全部配队</button></div>`:''}
   <div class="score"><div><small>保底伤害</small><strong>${fmt(r.dmg)}</strong></div><div><small>超出 HP</small><b>+${fmt(r.gap)}</b></div>
    <div><small>达标门槛</small><b>${r.minNP} 宝</b> <small>ATK ${fmt(r.atk)}</small></div>
   </div>
-  <div class="hero">${pic(id)}<div><b>${p.friend?'好友':'自有'} · ${h.title}</b>
-  <small><span>Lv.${p.lv} · ${p.np} 宝 · 芙芙 +${p.fou}</span><span>${h.up?'强化宝具':'原版宝具'} · 绊 10+ · 御主强化 ${r.g}%</span></small></div>
+  <div class="hero">${pic(h.id)}<div><b>${p.friend?'好友':'自有'} · ${h.title}</b>
+  <small><span>Lv.${p.lv} · ${p.np} 宝 · 芙芙 +${p.fou}</span><span>${colorName(h)+(h.aoe?'光炮':'单体')} · 绊 10+ · 御主强化 ${r.g}%</span></small></div>
   <button class="primary" id="openSim" aria-haspopup="dialog">${icon('tune-icon')}伤害模拟</button></div>
   <div class="equipment"><div class="equip">${pic(ces[ce][3])}<div><small>普通 · ATK +${main}</small>${ces[ce][1]}${ce===0?'等':''}</div></div>
    <div class="equip">${pic('ce1565')}<div><small>报酬 · ATK +${reward}</small>狼的故事等</div></div>
@@ -405,7 +447,8 @@ function renderDetail(){
   </section>
   <details class="limits"><summary>伤害门槛与星图</summary>
    <p>固定 ${p.np} 宝时需 ATK ${fmt(r.minAtk)}，固定 ATK ${fmt(r.atk)} 时${r.minNP>0?'需 '+r.minNP+' 宝':'5 宝仍不足'}。两项门槛分别计算。</p>
-   <p>职阶${color} ${p.cb}%、宝威 ${p.cn}%，冠位${color} ${p.gb}%，极地服 Lv.${p.mc}，御主强化 ${r.g}%。${[143,70].includes(id)?'按枪冠效果计算。':''}</p></details>`;
+   <p>职阶${color} ${p.cb}%、宝威 ${p.cn}%，冠位${color} ${p.gb}%，极地服 Lv.${p.mc}，御主强化 ${r.g}%。${h.cls==='枪'?'按枪冠效果计算。':''}</p></details>`;
+ if(view.groups)$('openGroup').onclick=()=>renderTeams(id);
  $('openSim').onclick=()=>openSimulator(r);
 }
 $('list').onclick=e=>{const row=e.target.closest('button');if(row)pickTeam(+row.dataset.row)};

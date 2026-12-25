@@ -22,9 +22,9 @@ function resetSimulator(){
  simAtk.set(p.ce,p.main);
  const card=colorName(h),borrowedSolo=p.friend&&!members.length;
  const units=members.map((k,j)=>`<label class="bondUnit">${pic(supports[k].id)}<span><b>${memberLabel(r,j)}</b><small>${supports[k].bond}</small></span><input type="checkbox" name="bond${j}" ${cfg.bonds[j]?'checked':''} aria-label="${memberLabel(r,j)}携带羁绊礼装"></label>`).join('');
- const grandSkill=[143,70].includes(id)?'枪冠 · 一刺穿城':[200,13].includes(id)?'弓冠 · 雕之眼':'';
+ const grandSkill=h.cls==='枪'?'枪冠 · 一刺穿城':h.cls==='弓'?'弓冠 · 雕之眼':'';
  simForm.innerHTML=`<section>
-   <h3>${pic(id)}${p.friend?'好友':'自有'} · ${h.nick}<small>${members.length?teamName(s):'单人队'}</small></h3>
+   <h3>${pic(h.id)}${p.friend?'好友':'自有'} · ${h.nick}<small>${members.length?teamName(s):'单人队'}</small></h3>
    <div class="fields">
     ${selectField('lv','从者等级',p.lv,range(100,120).map(v=>[v,'Lv.'+v]))}
     ${selectField('np','宝具等级',p.np,range(1,5).map(v=>[v,v+' 宝']))}
@@ -53,7 +53,7 @@ function resetSimulator(){
     ${numberField('append','魔力装填 %',cfg.append,20)}
     ${selectField('mc','极地服技能',p.mc,range(0,10).map(v=>[v,v?'Lv.'+v:'不使用']))}
     ${numberField('g','御主强化 %',r.g,50,.1,borrowedSolo)}
-    ${r.t===0&&[143,153,115].includes(id)?numberField('affinity','对狂攻击适性 %',cfg.affinity,30):''}
+    ${h.aff.includes(classes[r.t])?numberField('affinity','对'+trees[r.t][0]+'攻击适性 %',cfg.affinity,30):''}
    </div>
    ${grandSkill?`<label class="grandSwitch"><input type="checkbox" name="grand" checked>${grandSkill}</label>`:''}
    ${borrowedSolo?'<p class="simNote">借用打手单人时，御主强化固定为 0%。</p>':''}
@@ -84,6 +84,12 @@ function updateSimulation(){
  const cfg={mode,bonds,friendship:num('friendship'),append:num('append'),start:num('start'),grand:simField('grand')?.checked??true};
  if(simField('affinity'))cfg.affinity=num('affinity');
  const v=simulate(t,i,s,p,cfg);
+ if(v.stop){
+  result.className='insufficient';
+  result.textContent='无法完成首回合击杀 · '+v.stop;
+  math.textContent='当前配置无法处理开场机制。';
+  return;
+ }
  const {gap,atk,pass,gauge,issue,factors:f}=v;
  const help=v.slot>0&&v.slot!==r.slot?'需借好友'+supports[lineups[s][v.slot-1]].nick+' · ':'';
  const pct=v=>Number((v*100).toFixed(2))+'%';
@@ -98,6 +104,7 @@ function updateSimulation(){
  math.innerHTML=`<p>${chargeText(v)}。首回合充能为可用总量，超过 100% 的部分不依赖额外 OC。</p>
    <p>固定 ${p.np} 宝需总 ATK ${fmt(v.minAtk)}。当前基础 ATK ${fmt(growth[heroId(p)][p.lv-100])}，冠位 +1,000，芙芙 +${fmt(p.fou)}，礼装合计 +${fmt(p.main+p.reward+(mode==='off'?0:100))}。</p>
    <p>卡性能提升 ${pct(f.card-1)}，攻击净提升 ${pct(f.attack-1)}，宝威 ${pct(f.np)} × ${f.amp}，威力与特攻状态合计 ${pct(f.power-1)}，固定伤害 +${f.flat}。</p>
+   <p>职阶、天地人及宝具特攻倍率合计 ×${Number(f.eff.toFixed(4))}，光炮专属降防 ${pct(f.aoe)}，敌方剩余有效防御 ${pct(f.defense)}。</p>
    <p>沿用配队的技能、出星及嘲讽要求。最低伤害向下取整，击杀还需满足充能和礼装条件。</p>`;
 }
 simForm.oninput=e=>{

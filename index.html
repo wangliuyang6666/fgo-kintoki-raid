@@ -8,6 +8,7 @@
 <link rel="icon" href="crest.svg">
 <link rel="preload" as="image" href="assets/tree.jpg">
 <link rel="stylesheet" href="style.css">
+<script defer src="catalog.js"></script>
 <script defer src="raid.js"></script>
 <script defer src="team-filters.js"></script>
 <script defer src="filter-panel.js"></script>
@@ -16,6 +17,8 @@
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+ <symbol id="find-icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+ <symbol id="down-icon" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
  <symbol id="close-icon" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
  <symbol id="tune-icon" viewBox="0 0 24 24"><circle cx="8" cy="7" r="2.6"/><circle cx="16" cy="17" r="2.6"/><path d="M2.5 7h2.9m5.2 0h10.9m-19 10h10.9m5.2 0h2.9"/></symbol>
  <symbol id="chest-icon" viewBox="0 0 24 24"><path d="M2.5 11.5V9a4 4 0 0 1 4-4h11a4 4 0 0 1 4 4v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18zM2.5 11.5H10m4 0h7.5M7 5v14.5M17 5v14.5"/><rect x="10" y="10" width="4" height="4.5" rx=".7"/></symbol>
@@ -58,15 +61,16 @@
   <dt>削弱阶段</dt><dd>每通关 1 场决断战，存活的空想树特殊耐性下降 10%。光谱在通关 4 场并完成 M 的开场剧情后开放。70% 只适用于最后一棵。</dd>
   <dt>伤害判定</dt><dd>以日服终章追忆战 α 的满血 HP 和最低乱数 0.9 计算。表中显示首选配队的保底伤害，未达标时显示可用队伍的最高保底伤害，首次达标指首次能用单次宝具击杀的阶段。数值截取至 0.01 万，判定用未截取的伤害。</dd>
   <dt>金时配置</dt><dd>按强化后宝具、绊 10 以上和冠位 ATK +1,000 计算。主页默认原效羁绊礼装（宝威 +30%、ATK +100）。金时配队优先普通辅助礼装，再按保底伤害排序。详情中可模拟调整，主页配置不变。</dd>
-  <dt>配队范围</dt><dd>人数只计打手和参与操作、提供效果的辅助。单人不依赖其他从者的技能、出星或羁绊礼装。可自由编入不影响计算的其他从者。按关卡比较 17 名打手各自适用的目标和 15 名辅助的组合。优先无需特殊辅助礼装的队伍，再优先人数少的方案。</dd>
+  <dt>配队范围</dt><dd>人数只计打手和参与操作、提供效果的辅助。单人不依赖其他从者的技能、出星或羁绊礼装。可自由编入不影响计算的其他从者。按终章追忆战 α 时点收录 401 位打手（405 种宝具方案）和 194 位辅助。每关遍历单人、单辅助和双辅助，交换辅助顺序不重复计数。优先无需特殊辅助礼装的队伍，再优先人数少的方案。</dd>
   <dt>配队推荐</dt><dd>金时沿用主页练度，小恩默认借用，可切换自有。其他打手按自有计算。金时以外默认 120 级、5 宝、芙芙 +2,000、满星图、绊 10 以上。御主强化只取自有前排的最高值，借用打手单人时按 0% 计算。双辅助同名时须借其中一位。</dd>
   <dt>礼装与充能</dt><dd>默认满魔力装填 20%、冠位初始 NP 10%。优先原效羁绊礼装，充能不足时改选初始 NP 50%，小恩和狂呆默认用初始 NP。两种效果互斥，均加 100 ATK。辅助羁绊礼装仅在需要时计入，须用冠位额外绊位。出星和嘲讽礼装占普通位。</dd>
-  <dt>模拟范围</dt><dd>按单宝具首卡、技能满级计算，双奥伯龙的宝威增幅只算一次。未计入补刀、令咒、连携、宝具后降耐、标的破坏、光炮专属降防和额外场地效果。配队列表只显示满足充能和关卡机制要求、保底伤害足以击杀的队伍。</dd>
+  <dt>模拟范围</dt><dd>按单宝具首卡、技能满级计算，双奥伯龙的宝威增幅只算一次。削弱 30% 时光炮额外降防 20%，40% 起合计 50%。不计补刀、令咒、连携、标的破坏和额外场地。部分变身、赋予特性、延迟和条件技能未计。最低伤害按所列技能与敌方弱化命中计算，未覆盖所有实战情况。配队列表只显示满足充能和关卡机制要求、保底伤害足以击杀的队伍。</dd>
   </dl>
   <div class="links">
    <a href="https://fgo.wiki/w/终章/关卡配置">终章关卡</a>
    <a href="https://appmedia.jp/fategrandorder/79610996">剑树睡眠对策</a>
    <a href="https://fgo.wiki/w/冠位肖像">冠位与羁绊礼装</a>
+   <a href="https://fgo.wiki/w/伊丽莎白·巴托里">枪龙娘</a>
    <a href="https://fgo.wiki/w/B金时">坂田金时</a>
    <a href="https://fgo.wiki/w/恩奇都">恩奇都</a>
    <a href="https://api.atlasacademy.io/export/JP/nice_servant.json">Atlas Academy 从者数据</a>
@@ -155,38 +159,76 @@
    <button id="kintoki" aria-pressed="true">金时配队</button>
    <button id="everyone" aria-pressed="false">配队推荐</button>
   </div>
+  <button id="groupToggle" aria-label="按打手分组" aria-pressed="false" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span><span>按打手</span>分组</span></button>
   <span id="matchCount" role="status" aria-atomic="true"></span>
-  <button id="filterToggle" type="button" aria-expanded="false" aria-controls="filterPanel teamTools" aria-labelledby="filterAction" aria-describedby="filterSummary">
-   <svg aria-hidden="true"><use href="#tune-icon"/></svg><span id="filterAction">展开筛选</span>
-   <span id="filterSummary"></span>
-  </button>
  </div>
  <div id="teamBody">
-  <search id="filterPanel" aria-label="配队推荐筛选" hidden>
-   <fieldset id="dps">
-    <legend>打手</legend>
-    <div class="portraits">
-     <button type="button" id="anyDps" aria-label="全部打手" aria-pressed="true">全部</button>
-     <span id="heroOptions"></span>
-    </div>
-   </fieldset>
-   <div class="criteria">
-    <fieldset><legend>礼装</legend><div class="segments" id="ceOptions"></div></fieldset>
-    <fieldset><legend>御主强化</legend><div class="segments" id="boostOptions"></div></fieldset>
-    <fieldset><legend>小恩</legend><div class="segments" id="enkiOptions"></div></fieldset>
+  <search id="teamSearch" aria-label="查找配队">
+   <div class="lookup">
+    <label class="findBox"><svg><use href="#find-icon"/></svg>
+     <input id="teamQuery" type="search" autocomplete="off" spellcheck="false" aria-label="搜索配队" placeholder="搜索队员、别名或编号，空格分隔多人">
+    </label>
+    <button id="pickHeroes" class="chooser" aria-haspopup="dialog">打手 <svg><use href="#down-icon"/></svg></button>
+    <button id="pickHelpers" class="chooser" aria-haspopup="dialog">辅助 <svg><use href="#down-icon"/></svg></button>
+    <button id="filterToggle" class="chooser" aria-expanded="false" aria-controls="filterPanel"><svg><use href="#tune-icon"/></svg>筛选<span id="filterNum"></span></button>
    </div>
+   <div id="filterPanel" hidden>
+    <div id="recommendOptions">
+     <fieldset><legend>礼装</legend><div class="segments" id="ceOptions"></div></fieldset>
+     <fieldset><legend>御主强化</legend><div class="segments" id="boostOptions"></div></fieldset>
+     <fieldset><legend>小恩</legend><div class="segments" id="enkiOptions"></div></fieldset>
+     <label class="classChoice">职阶<select id="classSelect" aria-label="打手职阶"></select></label>
+     <fieldset><legend>宝具色</legend><div class="segments" id="colors"></div></fieldset>
+     <fieldset><legend>范围</legend><div class="segments" id="areas"></div></fieldset>
+    </div>
+    <label class="checkFilter"><input id="plainOnly" type="checkbox">辅助无需特殊礼装<small>不带出星、嘲讽或辅助绊礼装</small></label>
+   </div>
+   <div class="refine">
+    <fieldset><legend class="srOnly">配队人数</legend><div class="segments" id="sizes"></div></fieldset>
+    <label class="checkFilter"><input id="withoutO" type="checkbox">不用奥伯龙</label>
+    <label class="checkFilter"><input id="noBond" type="checkbox">无需辅助绊</label>
+    <select id="sortTeams" aria-label="配队排序">
+     <option value="recommended">推荐排序</option><option value="damage">伤害从高到低</option>
+     <option value="small">人数从少到多</option><option value="close">接近击杀线</option>
+    </select>
+    <button id="resetSearch">重置</button>
+   </div>
+   <div id="activeFilters" class="tokens" hidden></div>
   </search>
-  <div id="teamTools" class="teamTools">
-   <fieldset><legend class="srOnly">配队人数</legend><div class="segments" id="sizes"></div></fieldset>
-   <select id="partner" aria-label="指定辅助"></select>
-  </div>
   <button id="fewTeams" hidden></button>
   <div class="split">
-   <div id="list" aria-label="配队列表"></div>
-   <select id="mobileList" aria-label="配队列表"></select>
+   <div id="resultsPane">
+    <button id="backGroups" hidden>返回打手分组</button>
+    <div id="list" aria-label="配队列表"></div>
+    <select id="mobileList" aria-label="配队列表"></select>
+    <nav id="pager" aria-label="配队翻页" hidden>
+     <button id="prevPage" aria-label="上一页"><svg><use href="#down-icon"/></svg></button>
+     <label>第 <input type="number" id="pageIndex" min="1" aria-label="跳转页码" inputmode="numeric"> / <span id="pageCount"></span> 页</label>
+     <button id="nextPage" aria-label="下一页"><svg><use href="#down-icon"/></svg></button>
+    </nav>
+   </div>
    <article id="detail"></article>
   </div>
  </div>
+</dialog>
+<dialog id="picker" aria-labelledby="pickerTitle">
+ <div class="head">
+  <div><h2 id="pickerTitle"></h2><small id="pickerHelp"></small></div>
+  <button class="close" aria-label="取消选择"><svg><use href="#close-icon"/></svg></button>
+ </div>
+ <div class="pickerOptions">
+  <div class="lookup">
+   <label class="findBox"><svg><use href="#find-icon"/></svg><input id="unitQuery" type="search" autofocus autocomplete="off" placeholder="名称、别名或编号" aria-label="查找从者"></label>
+   <select id="pickerClass" aria-label="筛选职阶"></select>
+  </div>
+  <div id="pickerModes">
+   <div class="segments" id="helperMode"></div>
+   <label class="checkFilter"><input type="checkbox" id="onlyHits" checked>仅看有配队的从者</label>
+  </div>
+  <div id="pendingUnits" class="tokens" hidden></div>
+ </div>
+ <div id="unitGrid" class="scrollpad"></div>
+ <div class="formEnd"><button id="clearUnits">清空选择</button><span id="unitTotal" role="status"></span><button class="primary" id="applyUnits">确定</button></div>
 </dialog>
 <dialog id="simulator" aria-labelledby="simTitle">
  <div class="head">
